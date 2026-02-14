@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sayu — My Universe</title>
+
+<style>
+html,body{
+margin:0;
+overflow:hidden;
+background:#000;
+font-family:Segoe UI, sans-serif;
+color:white;
+}
+
+/* ===== STARFIELD ===== */
+canvas{position:fixed;z-index:0}
+
+/* ===== NEBULA ===== */
+.nebula{
+position:fixed;
+top:50%;left:50%;
+width:1200px;height:1200px;
+transform:translate(-50%,-50%);
+background:radial-gradient(circle,
+rgba(120,0,255,.4),
+rgba(0,0,0,0) 70%);
+filter:blur(140px);
+animation:spin 160s linear infinite;
+}
+
+@keyframes spin{
+from{transform:translate(-50%,-50%) rotate(0)}
+to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+
+/* ===== PLANET ===== */
+.orbit{
+position:absolute;
+top:50%;left:50%;
+width:650px;height:650px;
+margin:-325px;
+border-radius:50%;
+animation:spin 60s linear infinite;
+}
+
+.planet{
+position:absolute;
+top:0;left:50%;
+width:140px;height:140px;
+margin-left:-70px;
+border-radius:50%;
+background:radial-gradient(circle at 30% 30%,#fff,#8f7cff);
+box-shadow:0 0 80px #8f7cff;
+}
+
+/* ===== CENTER ===== */
+.center{
+position:absolute;
+top:50%;left:50%;
+transform:translate(-50%,-50%);
+text-align:center;
+z-index:2;
+}
+
+h1{
+font-size:100px;
+margin:0;
+background:linear-gradient(90deg,#ff9cf7,#7afcff);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+text-shadow:0 0 50px rgba(255,255,255,.6);
+}
+
+.sub{font-size:22px;opacity:.85}
+
+.meter{margin-top:18px;font-size:20px}
+
+button{
+margin-top:28px;
+padding:16px 40px;
+font-size:19px;
+border:none;
+border-radius:40px;
+background:linear-gradient(45deg,#ff6ec7,#6ec7ff);
+color:white;
+cursor:pointer;
+box-shadow:0 0 30px white;
+transition:.25s;
+}
+
+button:hover{transform:scale(1.1)}
+
+/* ===== COMPLIMENT TEXT ===== */
+.msg{
+position:fixed;
+bottom:60px;
+width:100%;
+text-align:center;
+font-size:24px;
+opacity:0;
+transition:2s;
+z-index:4;
+}
+
+/* ===== FINAL OVERLAY ===== */
+.final{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,.9);
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+font-size:34px;
+opacity:0;
+pointer-events:none;
+transition:2s;
+z-index:5;
+}
+
+/* ===== PARTICLES ===== */
+.particle{
+position:fixed;
+font-size:26px;
+animation:rise 7s linear forwards;
+z-index:3;
+}
+
+@keyframes rise{
+from{transform:translateY(0);opacity:1}
+to{transform:translateY(-1000px);opacity:0}
+}
+
+/* ===== SHOOTING STARS ===== */
+.shoot{
+position:fixed;
+width:2px;height:160px;
+background:linear-gradient(white,transparent);
+animation:shoot 1s linear forwards;
+z-index:1;
+}
+
+@keyframes shoot{
+from{transform:translate(0,0) rotate(45deg);opacity:1}
+to{transform:translate(900px,900px) rotate(45deg);opacity:0}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="space"></canvas>
+<div class="nebula"></div>
+
+<div class="orbit">
+  <div class="planet"></div>
+</div>
+
+<div class="center">
+  <h1>Sayu ✨</h1>
+  <div class="sub">You are my entire universe</div>
+  <div class="meter">Love Meter: <span id="love">0</span>% ❤️</div>
+  <button onclick="activate()">Touch the cosmos</button>
+</div>
+
+<div id="msg" class="msg"></div>
+
+<div id="final" class="final">
+  <div>
+    You unlocked my heart 💖<br><br>
+    I love you more than words, more than stars,<br>
+    more than this entire universe.<br><br>
+    Forever yours,<br>
+    <b>— Ryu</b> 💫
+  </div>
+</div>
+
+<audio id="music" src="guitar.mp3" loop></audio>
+
+<script>
+/* ===== STARFIELD ===== */
+const canvas=document.getElementById("space");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+const stars=[];
+for(let i=0;i<1200;i++){
+stars.push({
+x:Math.random()*canvas.width-canvas.width/2,
+y:Math.random()*canvas.height-canvas.height/2,
+z:Math.random()*canvas.width
+});
+}
+
+function animate(){
+ctx.fillStyle="black";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="white";
+
+stars.forEach(s=>{
+s.z-=2;
+if(s.z<=0)s.z=canvas.width;
+
+let k=128/s.z;
+let px=s.x*k+canvas.width/2;
+let py=s.y*k+canvas.height/2;
+
+if(px>=0&&px<=canvas.width&&py>=0&&py<=canvas.height){
+let size=(1-s.z/canvas.width)*3;
+ctx.fillRect(px,py,size,size);
+}
+});
+
+requestAnimationFrame(animate);
+}
+animate();
+
+/* ===== SHOOTING STARS ===== */
+setInterval(()=>{
+const s=document.createElement("div");
+s.className="shoot";
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*40+"vh";
+document.body.appendChild(s);
+setTimeout(()=>s.remove(),1000);
+},1100);
+
+/* ===== INTERACTION ===== */
+let love=0;
+
+const compliments=[
+"Your smile is my favorite sunrise ✨",
+"You make ordinary moments magical 💫",
+"My world feels right when you're in it ❤️",
+"You're the calm to my chaos 🌙",
+"I fall for you more every day 💖",
+"You’re my safest place 🫶",
+"Life got beautiful the day I met you 🌹",
+"You’re my today and all my tomorrows 💌",
+"I don’t need stars when I have you 🌌",
+"You are my once-in-a-lifetime ✨",
+"I’d choose you in every universe 💫",
+"You make my heart feel at home ❤️"
+];
+
+function activate(){
+
+const music=document.getElementById("music");
+music.volume=0.22;
+music.play();
+
+/* increase meter */
+love+=20;
+if(love>100)love=100;
+document.getElementById("love").textContent=love;
+
+/* particles */
+for(let i=0;i<70;i++){
+const p=document.createElement("div");
+p.className="particle";
+p.innerHTML=Math.random()>.5?"❤️":"🌹";
+p.style.left=Math.random()*100+"vw";
+p.style.bottom="-40px";
+p.style.fontSize=(Math.random()*30+20)+"px";
+document.body.appendChild(p);
+setTimeout(()=>p.remove(),7000);
+}
+
+/* compliment */
+const m=document.getElementById("msg");
+m.textContent=compliments[Math.floor(Math.random()*compliments.length)];
+m.style.opacity=1;
+setTimeout(()=>m.style.opacity=0,5000);
+
+/* FINAL */
+if(love===100){
+setTimeout(()=>{
+document.getElementById("final").style.opacity=1;
+document.getElementById("final").style.pointerEvents="auto";
+},1500);
+}
+}
+</script>
+
+</body>
+</html>
